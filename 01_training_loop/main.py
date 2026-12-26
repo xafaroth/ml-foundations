@@ -22,10 +22,10 @@ def forward(X, w, b):
     z = np.dot(X, w) + b
     return z, sigmoid(z)
 
-def loss(y, p_hat):
+def loss(y, z):
     N = y.shape[0]
-    L = -1/N * np.sum(y * np.log(p_hat) + (1 - y) * np.log(1 - p_hat))
-    return L
+    loss_i = -1/N * np.sum(y * -np.logaddexp(0, -z) + (1 - y) * -np.logaddexp(0, z))
+    return loss_i
 
 def gradients(X, y, p_hat):
     N = y.shape[0]
@@ -37,15 +37,16 @@ def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
 def train(X_train, y_train, w, b, max_iter, alpha):
-    L, W, B = [], [], []
+    L, W, B = [], [w], [b]
     for i in range(max_iter):
-        W.append(w)
-        B.append(b)
-        z, p_hat = forward(X_train, w, b)
-        L.append(loss(y_train, p_hat))
-        gw, gb = gradients(X_train, y_train, p_hat)
+        # z, p_hat = forward(X_train, w, b) # using logaddexp for numerical stability
+        z = X_train @ w + b
+        L.append(loss(y_train, z))
+        gw, gb = gradients(X_train, y_train, sigmoid(z))
         w = w - alpha * gw
         b = b - alpha * gb
+        W.append(w)
+        B.append(b)
     return L, W, B
 
 
@@ -55,6 +56,25 @@ def plotCoeffs(weights, names):
     plt.axvline(0, color="k", linewidth=0.8)
     plt.xlabel("weight (standardized features)")
     plt.title("Logistic regression weights")
+    plt.show()
+
+def plotTrainingLoss(losses):
+    plt.figure(figsize=(16, 10))
+    plt.plot(losses)
+    plt.xlabel("iteration")
+    plt.ylabel("cross-entropy loss")
+    plt.title("Training loss")
+    plt.yscale("log")  # optional but revealing
+    plt.tight_layout()
+    plt.show()
+
+def plotWeights(weights):
+    plt.figure(figsize=(16, 10))
+    plt.plot(weights)
+    plt.xlabel("iteration")
+    plt.ylabel("weight value")
+    plt.title("Weight trajectories (all features)")
+    plt.tight_layout()
     plt.show()
 
 
@@ -70,7 +90,6 @@ if __name__ == "__main__":
     max_iter, alpha = 100, .1
     L, W, B = train(X_train, y_train, w, b, max_iter, alpha)
     names = data.feature_names
-    plotCoeffs(W[-1], names)
     z_test = X_test @ W[-1] + B[-1]
     z_prob = sigmoid(z_test)
     y_pred = (z_prob >= 0.5).astype(int)        # returns 1 if >= 0.5, 0 otherwise
@@ -78,8 +97,9 @@ if __name__ == "__main__":
     print("confusion:\n", confusion_matrix(y_test, y_pred))
     print("precision:", precision_score(y_test, y_pred))
     print("recall   :", recall_score(y_test, y_pred))
+    plotTrainingLoss(L)
+    plotWeights(np.abs(W))
+    plotCoeffs(W[-1], names)
 
-    # plt.plot(np.arange(0, max_iter), L)
-    # plt.show()
 
     print('sth')
