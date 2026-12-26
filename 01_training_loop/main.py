@@ -3,9 +3,15 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_breast_cancer
 from matplotlib.pyplot import subplots
+from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, recall_score
 import pandas as pd
 from sklearn.model_selection import train_test_split
-
+plt.rcParams.update({
+    "font.size": 14,
+    "figure.figsize": (14, 10),   # <- the actual lever
+    "figure.dpi": 100,            # pixels = inches × dpi
+    "savefig.dpi": 300,
+})
 
 def normalizeFeatures(features):
     m_x = np.mean(features, axis=0)
@@ -42,6 +48,16 @@ def train(X_train, y_train, w, b, max_iter, alpha):
         b = b - alpha * gb
     return L, W, B
 
+
+def plotCoeffs(weights, names):
+    coefs = pd.Series(weights, index=names).sort_values()
+    coefs.plot(kind="barh", figsize=(16, 20))
+    plt.axvline(0, color="k", linewidth=0.8)
+    plt.xlabel("weight (standardized features)")
+    plt.title("Logistic regression weights")
+    plt.show()
+
+
 if __name__ == "__main__":
     data = load_breast_cancer()
     X = data.data
@@ -53,6 +69,17 @@ if __name__ == "__main__":
     w, b = np.zeros(X_test.shape[1]), 0.0
     max_iter, alpha = 100, .1
     L, W, B = train(X_train, y_train, w, b, max_iter, alpha)
-    plt.plot(np.arange(0, max_iter), L)
-    plt.show()
+    names = data.feature_names
+    plotCoeffs(W[-1], names)
+    z_test = X_test @ W[-1] + B[-1]
+    z_prob = sigmoid(z_test)
+    y_pred = (z_prob >= 0.5).astype(int)        # returns 1 if >= 0.5, 0 otherwise
+    print("accuracy :", accuracy_score(y_test, y_pred))
+    print("confusion:\n", confusion_matrix(y_test, y_pred))
+    print("precision:", precision_score(y_test, y_pred))
+    print("recall   :", recall_score(y_test, y_pred))
+
+    # plt.plot(np.arange(0, max_iter), L)
+    # plt.show()
+
     print('sth')
