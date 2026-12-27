@@ -25,7 +25,7 @@ case of lasso, but ridge (L2) shrinks all weights but keep it non-zero; regulari
 optimum exists; it also conditions the loss function; further, it tries to avoid overfitting, so weights don't get 
 ballooned due to noise/outliers. Also, it solves for collinearity
 - in sklearn, the loss function has counterpart to lambda - the regularization coeff. Both become same of k = 1/(CN), lam=1/(2CN)
-
+- use logaddexp instead of log(sigmoid) for numerical stability
 ## Files
 | File | What it does |
 |---|---|
