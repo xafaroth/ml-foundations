@@ -152,14 +152,14 @@ if __name__ == "__main__":
     gap_w, gap_b = plotGapToSklearn(W, B, clf)
     saveMetrics({
         "lambda": lm,
-        "C": clf.alpha,
+        "sklearn alpha": clf.alpha,
         "n_train": int(X_train.shape[0]),
         "alpha": alpha,
         "max_iter": max_iter,
         "max_abs_gap_weights": gap_w,
         "abs_gap_intercept": gap_b,
         "sklearn tol": clf.tol,
-        "sklearn niter": clf.max_iter,
+        "sklearn niter": clf.n_iter_[0],
         "test_accuracy": float(accuracy_score(y_test, y_pred)),
     })
 

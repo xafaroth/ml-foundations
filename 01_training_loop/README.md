@@ -21,18 +21,18 @@ Done when:
 - Reproducibility
 - standardization is normalizing features around zero, to ensure no disbalance between large and small features
 - regularization allows to penalize training if it takes in all features; this automatically does feature selection in 
-case of lasso, but ridge (L2) shrinks all weights but keep it non-zero; regularization is taming the training by conditioning. 
-It tries to avoid overfitting, so weights don't get ballooned due to noise/outliers. Also, it solves for collinearity
+case of lasso, but ridge (L2) shrinks all weights but keep it non-zero; regularization changes the objective so a stable
+optimum exists; it also conditions the loss function; further, it tries to avoid overfitting, so weights don't get 
+ballooned due to noise/outliers. Also, it solves for collinearity
 - in sklearn, the loss function has counterpart to lambda - the regularization coeff. Both become same of k = 1/(CN), lam=1/(2CN)
 
 ## Files
 | File | What it does |
 |---|---|
-| | |
-
+| `main.py` | NumPy logistic regression trained with hand-written gradient descent (L1/L2 options); compares coefficients against a converged sklearn `LogisticRegression` and saves the gap plot and `metrics.json` to `results/` |
 ## How to run
 ```bash
-python 01_training_loop/<script>.py
+python 01_training_loop/main.py
 ```
 
 ## Results
