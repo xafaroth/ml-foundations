@@ -45,7 +45,7 @@ def plotGapToSklearn(W, B, clf, every=1000):
     plt.grid(True, which="both", alpha=0.3)
     plt.tight_layout()
     plt.savefig(RESULTS / "gap_to_sklearn.png")
-    plt.show()
+    plt.close()
 
     return float(gap_w[-1]), float(gap_b[-1])
 
@@ -145,21 +145,21 @@ if __name__ == "__main__":
         plotTrainingLoss(L)
         plotWeights(np.abs(W))
         plotCoeffs(W[-1], names)
-    clf = LogisticRegression()
-    clf.tol = 1e-6
-    clf.n_iter_ = max_iter
+    clf = LogisticRegression(tol=1e-10, max_iter=10000)
     clf.fit(X_train, y_train)
     clf.predict(X_test)
     clf.predict_proba(X_test)
     gap_w, gap_b = plotGapToSklearn(W, B, clf)
     saveMetrics({
         "lambda": lm,
-        "C": clf.C,
+        "C": clf.alpha,
         "n_train": int(X_train.shape[0]),
         "alpha": alpha,
         "max_iter": max_iter,
         "max_abs_gap_weights": gap_w,
         "abs_gap_intercept": gap_b,
+        "sklearn tol": clf.tol,
+        "sklearn niter": clf.max_iter,
         "test_accuracy": float(accuracy_score(y_test, y_pred)),
     })
 

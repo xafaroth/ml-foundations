@@ -5,7 +5,7 @@ From the roadmap: **by hand**, a PyTorch logistic regression with a manual train
 **with tools**, sklearn `LogisticRegression` as the reference.
 
 Done when:
-- [ ] Coefficients match sklearn to a few decimals
+- [x] Coefficients match sklearn to a few decimals
 - [ ] MLP overfits one batch on purpose, then generalizes
 - [ ] Train/val curves plotted
 - [ ] Same seed gives the same numbers
