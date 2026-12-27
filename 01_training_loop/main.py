@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_breast_cancer
 from matplotlib.pyplot import subplots
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, recall_score
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -18,6 +19,40 @@ REGULARIZERS = {
     "ridge": lambda w, lam: (lam * np.sum(w ** 2),     lam * 2 * w),
     "none":  lambda w, lam=0.0: (0.0, 0.0),
 }
+
+import json
+from pathlib import Path
+
+RESULTS = Path("01_training_loop/results")
+
+
+def plotGapToSklearn(W, B, clf, every=1000):
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    ref_w, ref_b = clf.coef_.ravel(), clf.intercept_[0]
+
+    iters = np.arange(0, len(W), every)
+    gap_w = [np.max(np.abs(W[i] - ref_w)) for i in iters]
+    gap_b = [abs(B[i] - ref_b) for i in iters]
+
+    plt.figure(figsize=(12, 7))
+    plt.semilogy(iters, gap_w, label="max |w - sklearn coef|")
+    plt.semilogy(iters, gap_b, label="|b - sklearn intercept|")
+    plt.axhline(1e-4, color="k", linestyle="--", linewidth=0.8, label="1e-4 target")
+    plt.xlabel("iteration")
+    plt.ylabel("absolute gap (log scale)")
+    plt.title("Convergence of hand-written GD to sklearn LogisticRegression")
+    plt.legend()
+    plt.grid(True, which="both", alpha=0.3)
+    plt.tight_layout()
+    plt.savefig(RESULTS / "gap_to_sklearn.png")
+    plt.show()
+
+    return float(gap_w[-1]), float(gap_b[-1])
+
+def saveMetrics(metrics):
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    with open(RESULTS / "metrics.json", "w") as f:
+        json.dump(metrics, f, indent=2)
 
 def normalizeFeatures(features):
     m_x = np.mean(features, axis=0)
@@ -42,16 +77,16 @@ def gradients(X, y, p_hat):
 def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
-def train(X_train, y_train, w, b, max_iter, alpha, rglr):
+def train(X_train, y_train, w, b, max_iter, alpha, rglr, lm_i):
     L, W, B = [], [w], [b]
-    lm, type_penalty = 0.1, rglr.lower()
+    type_penalty = rglr.lower()
     for i in range(max_iter):
         # z, p_hat = forward(X_train, w, b) # using logaddexp for numerical stability
-        penalty_val, penalty_grad = REGULARIZERS[type_penalty](w, lm)
+        penalty_val, penalty_grad = REGULARIZERS[type_penalty](w, lm_i)
         z = X_train @ w + b
         L.append(loss(y_train, z) + penalty_val)
         gw, gb = gradients(X_train, y_train, sigmoid(z))
-        w = w - alpha * (gw + lm * penalty_grad)
+        w = w - alpha * (gw + penalty_grad)
         b = b - alpha * gb
         W.append(w)
         B.append(b)
@@ -95,20 +130,35 @@ if __name__ == "__main__":
     m_X, s_X, X_train = normalizeFeatures(X_train)
     X_test = np.divide(X_test - m_X, s_X)
     w, b = np.zeros(X_test.shape[1]), 0.0
-    max_iter, alpha = 20000, .1
-    regularization = 'lasso'
-    L, W, B = train(X_train, y_train, w, b, max_iter, alpha, regularization)
-    names = data.feature_names
-    z_test = X_test @ W[-1] + B[-1]
-    z_prob = sigmoid(z_test)
-    y_pred = (z_prob >= 0.5).astype(int)        # returns 1 if >= 0.5, 0 otherwise
-    print("accuracy :", accuracy_score(y_test, y_pred))
-    print("confusion:\n", confusion_matrix(y_test, y_pred))
-    print("precision:", precision_score(y_test, y_pred))
-    print("recall   :", recall_score(y_test, y_pred))
-    plotTrainingLoss(L)
-    plotWeights(np.abs(W))
-    plotCoeffs(W[-1], names)
-
+    max_iter, alpha, lm = 10000, .1, [.5 / X_train.shape[0]]
+    regularization = 'ridge'
+    for lm_i in lm:
+        L, W, B = train(X_train, y_train, w, b, max_iter, alpha, regularization, lm_i)
+        names = data.feature_names
+        z_test = X_test @ W[-1] + B[-1]
+        z_prob = sigmoid(z_test)
+        y_pred = (z_prob >= 0.5).astype(int)        # returns 1 if >= 0.5, 0 otherwise
+        print("accuracy :", accuracy_score(y_test, y_pred))
+        print("confusion:\n", confusion_matrix(y_test, y_pred))
+        print("precision:", precision_score(y_test, y_pred))
+        print("recall   :", recall_score(y_test, y_pred))
+        plotTrainingLoss(L)
+        plotWeights(np.abs(W))
+        plotCoeffs(W[-1], names)
+    clf = LogisticRegression()
+    clf.fit(X_train, y_train)
+    clf.predict(X_test)
+    clf.predict_proba(X_test)
+    gap_w, gap_b = plotGapToSklearn(W, B, clf)
+    saveMetrics({
+        "lambda": lm,
+        "C": clf.C,
+        "n_train": int(X_train.shape[0]),
+        "alpha": alpha,
+        "max_iter": max_iter,
+        "max_abs_gap_weights": gap_w,
+        "abs_gap_intercept": gap_b,
+        "test_accuracy": float(accuracy_score(y_test, y_pred)),
+    })
 
     print('sth')

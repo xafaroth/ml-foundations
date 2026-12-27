@@ -1,0 +1,12 @@
+{
+  "lambda": [
+    0.001098901098901099
+  ],
+  "C": "deprecated",
+  "n_train": 455,
+  "alpha": 0.1,
+  "max_iter": 10000,
+  "max_abs_gap_weights": 0.028317677284233955,
+  "abs_gap_intercept": 0.006473631750067044,
+  "test_accuracy": 0.9824561403508771
+}
