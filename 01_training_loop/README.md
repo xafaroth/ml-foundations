@@ -5,7 +5,7 @@ From the roadmap: **by hand**, a PyTorch logistic regression with a manual train
 **with tools**, sklearn `LogisticRegression` as the reference.
 
 Done when:
-- [ ] Coefficients match sklearn to a few decimals
+- [x] Coefficients match sklearn to a few decimals
 - [ ] MLP overfits one batch on purpose, then generalizes
 - [ ] Train/val curves plotted
 - [ ] Same seed gives the same numbers
@@ -19,6 +19,9 @@ Done when:
 - BCE with logits
 - L2 penalty vs weight decay
 - Reproducibility
+- standardization is normalizing features around zero, to ensure no disbalance between large and small features
+- regularization allows to penalize training if it takes in all features; this automatically does feature selection for you
+- in sklearn, the loss function has counterpart to lambda - the regularization coeff. Both become same of k = 1/(CN), lam=1/(2N)
 
 ## Files
 | File | What it does |

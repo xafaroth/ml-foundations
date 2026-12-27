@@ -130,7 +130,7 @@ if __name__ == "__main__":
     m_X, s_X, X_train = normalizeFeatures(X_train)
     X_test = np.divide(X_test - m_X, s_X)
     w, b = np.zeros(X_test.shape[1]), 0.0
-    max_iter, alpha, lm = 10000, .1, [.5 / X_train.shape[0]]
+    max_iter, alpha, lm = 50000, .1, [.5 / X_train.shape[0]]
     regularization = 'ridge'
     for lm_i in lm:
         L, W, B = train(X_train, y_train, w, b, max_iter, alpha, regularization, lm_i)
