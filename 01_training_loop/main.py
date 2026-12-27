@@ -13,6 +13,12 @@ plt.rcParams.update({
     "savefig.dpi": 300,
 })
 
+REGULARIZERS = {
+    "lasso": lambda w, lam: (lam * np.sum(np.abs(w)),  lam * np.sign(w)),
+    "ridge": lambda w, lam: (lam * np.sum(w ** 2),     lam * 2 * w),
+    "none":  lambda w, lam=0.0: (0.0, 0.0),
+}
+
 def normalizeFeatures(features):
     m_x = np.mean(features, axis=0)
     s_x = np.std(features, axis=0)
@@ -36,14 +42,16 @@ def gradients(X, y, p_hat):
 def sigmoid(z):
     return 1 / (1 + np.exp(-z))
 
-def train(X_train, y_train, w, b, max_iter, alpha):
+def train(X_train, y_train, w, b, max_iter, alpha, rglr):
     L, W, B = [], [w], [b]
+    lm, type_penalty = 0.1, rglr.lower()
     for i in range(max_iter):
         # z, p_hat = forward(X_train, w, b) # using logaddexp for numerical stability
+        penalty_val, penalty_grad = REGULARIZERS[type_penalty](w, lm)
         z = X_train @ w + b
-        L.append(loss(y_train, z))
+        L.append(loss(y_train, z) + penalty_val)
         gw, gb = gradients(X_train, y_train, sigmoid(z))
-        w = w - alpha * gw
+        w = w - alpha * (gw + lm * penalty_grad)
         b = b - alpha * gb
         W.append(w)
         B.append(b)
@@ -87,8 +95,9 @@ if __name__ == "__main__":
     m_X, s_X, X_train = normalizeFeatures(X_train)
     X_test = np.divide(X_test - m_X, s_X)
     w, b = np.zeros(X_test.shape[1]), 0.0
-    max_iter, alpha = 100, .1
-    L, W, B = train(X_train, y_train, w, b, max_iter, alpha)
+    max_iter, alpha = 20000, .1
+    regularization = 'lasso'
+    L, W, B = train(X_train, y_train, w, b, max_iter, alpha, regularization)
     names = data.feature_names
     z_test = X_test @ W[-1] + B[-1]
     z_prob = sigmoid(z_test)
