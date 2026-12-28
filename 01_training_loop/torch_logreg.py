@@ -75,7 +75,7 @@ def plotGapToSklearn(W, B, clf, every=1000):
     plt.axhline(1e-4, color="k", linestyle="--", linewidth=0.8, label="1e-4 target")
     plt.xlabel("iteration")
     plt.ylabel("absolute gap (log scale)")
-    plt.title("Convergence of hand-written GD to sklearn LogisticRegression")
+    plt.title("Convergence of torch to sklearn LogisticRegression")
     plt.legend()
     plt.grid(True, which="both", alpha=0.3)
     plt.tight_layout()
