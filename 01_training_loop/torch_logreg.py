@@ -81,6 +81,7 @@ def plotGapToSklearn(W, B, clf, every=1000):
     plt.tight_layout()
     plt.savefig(RESULTS / "torch_gap_to_sklearn.png")
     plt.close()
+    return float(gap_w[-1]), float(gap_b[-1])
 
 class TorchLogReg(nn.Module):
     def __init__(self, nFeatures):
@@ -110,7 +111,7 @@ if __name__ == "__main__":
     X_test_t = torch.tensor(X_test, dtype=torch.float32)
     model = TorchLogReg(nFeatures=X_test_t.shape[1])
     loss_fn = nn.BCEWithLogitsLoss()
-    max_iter, lam, learningRate = 5000, 0.5 / X_test.shape[0], 0.1
+    max_iter, lam, learningRate = 5000, 0.5 / X_train.shape[0], 0.1
     optimizer = torch.optim.SGD(model.parameters(), lr=learningRate) # lr is learning rate
     losses, W_hist, B_hist = [], [], []
     for i in range(max_iter):
@@ -121,7 +122,7 @@ if __name__ == "__main__":
         optimizer.step()
         losses.append(loss.item())
         W_hist.append(model.linear.weight.detach().cpu().numpy().ravel().copy())
-        B_hist.append(model.linear.bias.detach().cpu().numpy().ravel().copy())
+        B_hist.append(model.linear.bias.item())
 
     model.eval()    # does nothing to log regression, but considered a good practice
     with torch.no_grad():
