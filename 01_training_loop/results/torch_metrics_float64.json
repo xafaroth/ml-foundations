@@ -14,9 +14,9 @@
   "outer_iter": 100,
   "lambda": 0.001098901098901099,
   "n_train": 455,
-  "final_loss": 0.0654894424579793,
-  "max_abs_gap_weights": 1.0433887326355418e-06,
-  "abs_gap_intercept": 5.594952711129864e-07,
+  "final_loss": 0.06548944245797815,
+  "max_abs_gap_weights": 8.088714009979459e-07,
+  "abs_gap_intercept": 5.206658933998298e-07,
   "test_accuracy": 0.9824561403508771,
   "sklearn": {
     "alpha": 1.0,

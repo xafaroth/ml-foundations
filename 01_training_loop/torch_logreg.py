@@ -10,7 +10,8 @@ import matplotlib.pyplot as plt
 import json
 
 RESULTS = Path("01_training_loop/results")
-DTYPE = torch.float32
+DTYPE = torch.float64
+tag = str(DTYPE).split(".")[-1]          # "float32" or "float64"
 
 def _to_json(o):
     """Fallback for json.dump: convert NumPy/torch values to plain Python."""
@@ -75,7 +76,9 @@ def plot_weights(W_hist, fname="torch_weights.png", names=None, top_k=None):
     fig.savefig(RESULTS / fname)
     plt.close(fig)
 
-def plotGapToSklearn(W, B, clf, every=1000):
+def plotGapToSklearn(W, B, clf, every=1000,
+                     fname="torch_gap_to_sklearn.png",
+                     title="Convergence of torch to sklearn LogisticRegression"):
     RESULTS.mkdir(parents=True, exist_ok=True)
     ref_w, ref_b = clf.coef_.ravel(), clf.intercept_[0]
 
@@ -84,16 +87,16 @@ def plotGapToSklearn(W, B, clf, every=1000):
     gap_b = [abs(B[i] - ref_b) for i in iters]
 
     plt.figure(figsize=(12, 7))
+    plt.title(title)
     plt.semilogy(iters, gap_w, label="max |w - sklearn coef|")
     plt.semilogy(iters, gap_b, label="|b - sklearn intercept|")
     plt.axhline(1e-4, color="k", linestyle="--", linewidth=0.8, label="1e-4 target")
     plt.xlabel("iteration")
     plt.ylabel("absolute gap (log scale)")
-    plt.title("Convergence of torch to sklearn LogisticRegression")
     plt.legend()
     plt.grid(True, which="both", alpha=0.3)
     plt.tight_layout()
-    plt.savefig(RESULTS / "torch_gap_to_sklearn.png")
+    plt.savefig(RESULTS / fname)
     plt.close()
     return float(gap_w[-1]), float(gap_b[-1])
 
@@ -166,7 +169,8 @@ if __name__ == "__main__":
     clf.fit(X_train, y_train)
     clf.predict(X_test)
     clf.predict_proba(X_test)
-    gap_w, gap_b = plotGapToSklearn(W_hist, B_hist, clf, every=1)
+    gap_w, gap_b = plotGapToSklearn(W_hist, B_hist, clf, every=1, fname=f"torch_gap_to_sklearn_{tag}.png",
+                                title=f"PyTorch L-BFGS ({tag}) vs sklearn")
 
     final_gap_w = float(np.max(np.abs(W_hist[-1] - clf.coef_.ravel())))
     final_gap_b = float(abs(B_hist[-1] - clf.intercept_[0]))

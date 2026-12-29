@@ -23,7 +23,9 @@ Done when:
 - regularization allows to penalize training if it takes in all features; this automatically does feature selection in case of lasso. However, ridge (L2) shrinks all weights but keep it non-zero; regularization changes the objective so a stable optimum exists; it also conditions the loss function; further, it tries to avoid overfitting, so weights don't get ballooned due to noise/outliers. Also, it solves for collinearity
 - in sklearn, the loss function has counterpart to lambda - the regularization coeff. Both become same of k = 1/(CN), lam=1/(2CN)
 - use logaddexp instead of log(sigmoid) for numerical stability
-- torch LBFGS is quasi-Newton method which uses changes in Jacobians to estimate inverse of Hessian, which leads to better understanding of the curvature of loss func. It also uses line search, and a `closure()` is needed for the optimization step.
+- torch LBFGS is quasi-Newton method which uses changes in gradients to estimate inverse of Hessian, which leads to better understanding of the curvature of loss func. It also uses line search, and a `closure()` is needed for the optimization step. 
+- LBFGS needs fewer steps than GD, because it estimates the curvature using inverse of Hessians, and adapts the step and direction size accordingly; whereas GD uses current gradient with a fixed step.
+- torch float32 vs float64 has consqueces; float32 has can't resolve loss below 1e-8, and small changes (such as 1e-11) in gradients don't get registered, and optimizer stops making progress, as barely any change in gradient is observed. 
 - in every optimizer, convergance is a play of iterations, the tolerance of both change in gradient and change in loss, and tuning this hyper-param is an important bit
 ## Files
 | File | What it does |
@@ -39,10 +41,15 @@ python 01_training_loop/torch_logreg.py
 ## Results
 Key plots (PNG), `metrics.json` and small logs are committed in [`results/`](results/) for review.
 Checkpoints and bulk outputs go to the gitignored `outputs/01_training_loop/`.
-
 | Experiment | Dataset | Machine | Metric | Value | Notes |
 |---|---|---|---|---|---|
-| | | laptop / 3090 | | | |
+| NumPy GD vs sklearn | breast cancer | laptop | max \|Δw\| / \|Δb\| | 6.4e-7 / 3.2e-7 | 100k iterations, step 0.1, λ = 1/(2N), float64 |
+| PyTorch L-BFGS vs sklearn | breast cancer | laptop | max \|Δw\| / \|Δb\| | 1.0e-6 / 5.6e-7 | float64, 100 outer × 5 inner, strong Wolfe, tol_grad 1e-10, tol_change 1e-15 |
+| PyTorch L-BFGS vs sklearn | breast cancer | laptop | max \|Δw\| / \|Δb\| | 1.8e-4 / 1.5e-5 | float32, same settings: plateaus at the precision floor |
+| sklearn reference | breast cancer | laptop | iterations | 48 | L-BFGS, tol 1e-10 (default tol 1e-4 stops after ~19, gap 1.5e-2) |
+| All models | breast cancer | laptop | test accuracy | 98.2% | 114 test samples |
 
-## Open questions (for the tutor)
+![NumPy GD gap](results/gap_to_sklearn.png)
+![PyTorch L-BFGS float64 gap](results/torch_gap_to_sklearn_float64.png)
+![PyTorch L-BFGS float32 gap](results/torch_gap_to_sklearn_float32.png)## Open questions (for the tutor)
 - 
