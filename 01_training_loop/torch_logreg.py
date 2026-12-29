@@ -32,7 +32,7 @@ def save_metrics(metrics, dtype):
     with open(RESULTS / fname, "w") as f:                       # ...then write: no half-written files
         f.write(text)
 
-def plot_loss(losses, fname="torch_loss.png", title="Training loss (BCE + L2)"):
+def plot_loss(losses, fname=f"torch_loss_{tag}.png", title="Training loss (BCE + L2)"):
     RESULTS.mkdir(parents=True, exist_ok=True)
     plt.figure(figsize=(10, 6))
     plt.semilogy(losses)
@@ -44,7 +44,7 @@ def plot_loss(losses, fname="torch_loss.png", title="Training loss (BCE + L2)"):
     plt.savefig(RESULTS / fname)
     plt.close()
 
-def plot_weights(W_hist, fname="torch_weights.png", names=None, top_k=None):
+def plot_weights(W_hist, fname=f"torch_weights_{tag}.png", names=None, top_k=None):
     """W_hist: list of (n_features,) arrays, one per iteration."""
     RESULTS.mkdir(parents=True, exist_ok=True)
     W = np.stack(W_hist)                        # (n_iter, n_features)
@@ -124,6 +124,7 @@ def closure():
 
 
 if __name__ == "__main__":
+    torch.manual_seed(42)
     data = load_breast_cancer()
     X = data.data
     y = data.target

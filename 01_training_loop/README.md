@@ -8,7 +8,7 @@ Done when:
 - [x] Coefficients match sklearn to a few decimals
 - [ ] MLP overfits one batch on purpose, then generalizes
 - [ ] Train/val curves plotted
-- [ ] Same seed gives the same numbers
+- [X] Same seed gives the same numbers
 
 ## Key concepts
 <!-- Explain each in your own words once you understand it. -->
@@ -18,14 +18,14 @@ Done when:
 - `DataLoader`, 
 - BCE with logits, BCE is basically a log likelihood, and logit is used for numerical stability of log (sigmoids)
 - L2 penalty vs weight decay; simple training leads to overfitting. Without a penalty, separable data gives unbounded weights (no finite optimum); non-separable data has a finite optimum, but it can still overfit. and penalty is needed to contain it. This is at cost of training loss but gains on test loss. L2 penalty adds to loss func; weight decay is done by optimizer in the update step of the weights 
-- Reproducibility
+- Reproducibility: Without a seed, the the weights are randomly initialized  by nn.Linear. For reproducibility, it's important to give the seed. Same story goes for `test_train_split` from `sklearn`
 - standardization is normalizing features around zero, to ensure no disbalance between large and small features
 - regularization allows to penalize training if it takes in all features; this automatically does feature selection in case of lasso. However, ridge (L2) shrinks all weights but keep it non-zero; regularization changes the objective so a stable optimum exists; it also conditions the loss function; further, it tries to avoid overfitting, so weights don't get ballooned due to noise/outliers. Also, it solves for collinearity
 - in sklearn, the loss function has counterpart to lambda - the regularization coeff. Both become same of k = 1/(CN), lam=1/(2CN)
 - use logaddexp instead of log(sigmoid) for numerical stability
 - torch LBFGS is quasi-Newton method which uses changes in gradients to estimate inverse of Hessian, which leads to better understanding of the curvature of loss func. It also uses line search, and a `closure()` is needed for the optimization step. 
 - LBFGS needs fewer steps than GD, because it estimates the curvature using inverse of Hessians, and adapts the step and direction size accordingly; whereas GD uses current gradient with a fixed step.
-- torch float32 vs float64 has consqueces; float32 has can't resolve loss below 1e-8, and small changes (such as 1e-11) in gradients don't get registered, and optimizer stops making progress, as barely any change in gradient is observed. 
+- torch float32 vs float64 has consequences; float32 has can't resolve loss below 1e-8, and small changes (such as 1e-11) in gradients don't get registered, and optimizer stops making progress, as barely any change in gradient is observed. 
 - in every optimizer, convergance is a play of iterations, the tolerance of both change in gradient and change in loss, and tuning this hyper-param is an important bit
 ## Files
 | File | What it does |
@@ -51,5 +51,6 @@ Checkpoints and bulk outputs go to the gitignored `outputs/01_training_loop/`.
 
 ![NumPy GD gap](results/gap_to_sklearn.png)
 ![PyTorch L-BFGS float64 gap](results/torch_gap_to_sklearn_float64.png)
-![PyTorch L-BFGS float32 gap](results/torch_gap_to_sklearn_float32.png)## Open questions (for the tutor)
+![PyTorch L-BFGS float32 gap](results/torch_gap_to_sklearn_float32.png)
+## Open questions (for the tutor)
 - 
