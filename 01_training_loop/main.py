@@ -4,6 +4,7 @@ from sklearn.datasets import load_breast_cancer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, recall_score
 import pandas as pd
+import torch
 from sklearn.model_selection import train_test_split
 plt.rcParams.update({
     "font.size": 14,
@@ -23,6 +24,17 @@ from pathlib import Path
 
 RESULTS = Path("01_training_loop/results")
 
+def _to_json(o):
+    """Fallback for json.dump: convert NumPy/torch values to plain Python."""
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, np.generic):           # np.float64, np.int64, ...
+        return o.item()
+    if isinstance(o, torch.Tensor):
+        return o.detach().cpu().tolist()
+    if isinstance(o, torch.dtype):
+        return str(o)
+    return str(o)                           # last resort: e.g. functions, None-like objects
 
 def plotGapToSklearn(W, B, clf, every=1000):
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -50,7 +62,7 @@ def plotGapToSklearn(W, B, clf, every=1000):
 def saveMetrics(metrics):
     RESULTS.mkdir(parents=True, exist_ok=True)
     with open(RESULTS / "metrics.json", "w") as f:
-        json.dump(metrics, f, indent=2)
+        json.dump(metrics, f, indent=2, default=_to_json)
 
 def normalizeFeatures(features):
     m_x = np.mean(features, axis=0)

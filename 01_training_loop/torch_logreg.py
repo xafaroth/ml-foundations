@@ -10,12 +10,26 @@ import matplotlib.pyplot as plt
 import json
 
 RESULTS = Path("01_training_loop/results")
-DTYPE = torch.float64
+DTYPE = torch.float32
 
-def save_metrics(metrics, fname="torch_metrics.json"):
+def _to_json(o):
+    """Fallback for json.dump: convert NumPy/torch values to plain Python."""
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, np.generic):           # np.float64, np.int64, ...
+        return o.item()
+    if isinstance(o, torch.Tensor):
+        return o.detach().cpu().tolist()
+    if isinstance(o, torch.dtype):
+        return str(o)
+    return str(o)
+
+def save_metrics(metrics, dtype):
     RESULTS.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS / fname, "w") as f:
-        json.dump(metrics, f, indent=2)
+    fname = f"torch_metrics_{str(dtype).split('.')[-1]}.json"   # torch_metrics_float64.json
+    text = json.dumps(metrics, indent=2, default=_to_json)      # build fully first...
+    with open(RESULTS / fname, "w") as f:                       # ...then write: no half-written files
+        f.write(text)
 
 def plot_loss(losses, fname="torch_loss.png", title="Training loss (BCE + L2)"):
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -121,7 +135,8 @@ if __name__ == "__main__":
     loss_fn = nn.BCEWithLogitsLoss()
     outer_iter, inner_iter, lam, learningRate = 100, 5, 0.5 / X_train.shape[0], 0.1
     # optimizer = torch.optim.SGD(model.parameters(), lr=learningRate) # lr is learning rate
-    optimizer = torch.optim.LBFGS(model.parameters(), line_search_fn='strong_wolfe', max_iter=inner_iter)
+    optimizer = torch.optim.LBFGS(model.parameters(), line_search_fn='strong_wolfe', max_iter=inner_iter,
+                                  tolerance_grad=1e-10, tolerance_change=1e-15)
     losses, W_hist, B_hist = [], [], []
     for i in range(outer_iter):
         loss = optimizer.step(closure)
@@ -147,23 +162,32 @@ if __name__ == "__main__":
     print("recall   :", recall_score(y_test, y_pred))
 
     # now with sklearn log regression
-    clf = LogisticRegression(tol=1e-10, max_iter=outer_iter)
+    clf = LogisticRegression(tol=1e-10, max_iter=10000)
     clf.fit(X_train, y_train)
     clf.predict(X_test)
     clf.predict_proba(X_test)
-    gap_w, gap_b = plotGapToSklearn(W_hist, B_hist, clf, every=int(outer_iter / 10))
+    gap_w, gap_b = plotGapToSklearn(W_hist, B_hist, clf, every=1)
+
+    final_gap_w = float(np.max(np.abs(W_hist[-1] - clf.coef_.ravel())))
+    final_gap_b = float(abs(B_hist[-1] - clf.intercept_[0]))
 
     save_metrics({
+        "dtype": str(DTYPE),
         "optimizer": type(optimizer).__name__,
-        "lr": learningRate,
-        "max_iter": outer_iter,
-        "dtype": str(X_train_t.dtype),
+        "optimizer_settings": dict(optimizer.defaults),  # lr, max_iter, tolerances, line search, ...
+        "outer_iter": outer_iter,
         "lambda": lam,
         "n_train": int(X_train_t.shape[0]),
         "final_loss": float(losses[-1]),
-        "max_abs_gap_weights": float(gap_w),
-        "abs_gap_intercept": float(gap_b),
+        "max_abs_gap_weights": final_gap_w,
+        "abs_gap_intercept": final_gap_b,
         "test_accuracy": float(accuracy_score(y_test, y_pred)),
-    })
+        "sklearn": {
+            "alpha": clf.alpha,
+            "tol": clf.tol,
+            "max_iter": clf.max_iter,
+            "n_iter": int(clf.n_iter_[0]),
+        },
+    }, DTYPE)
     plot_loss(losses)
     plot_weights(W_hist, names=data.feature_names, top_k=8)

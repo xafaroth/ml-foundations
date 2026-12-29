@@ -12,21 +12,19 @@ Done when:
 
 ## Key concepts
 <!-- Explain each in your own words once you understand it. -->
-- Tensors, are multi-dim arrays. most mistakes are in shape, and dimensions; defaultt is float32
-- Autograd, torch provides auto gradient calculation, based on model and loss
+- Tensors, are multi-dim arrays. most mistakes are in shape, and dimensions; default is float32
+- Autograd, torch provides auto gradient calculation, based on model and loss. records the operations as a graph and applies the chain rule backwards
 - `nn.Module` is superclass used to make your own ml class; in this example we have used linear model X^T w + b
 - `DataLoader`, 
 - BCE with logits, BCE is basically a log likelihood, and logit is used for numerical stability of log (sigmoids)
-- L2 penalty vs weight decay; simple training leads to unbounded weights (overfitting), and penalty is needed to contain it. This is at cost of training loss but gains on test loss.
+- L2 penalty vs weight decay; simple training leads to overfitting. Without a penalty, separable data gives unbounded weights (no finite optimum); non-separable data has a finite optimum, but it can still overfit. and penalty is needed to contain it. This is at cost of training loss but gains on test loss. L2 penalty adds to loss func; weight decay is done by optimizer in the update step of the weights 
 - Reproducibility
 - standardization is normalizing features around zero, to ensure no disbalance between large and small features
-- regularization allows to penalize training if it takes in all features; this automatically does feature selection in 
-case of lasso, but ridge (L2) shrinks all weights but keep it non-zero; regularization changes the objective so a stable
-optimum exists; it also conditions the loss function; further, it tries to avoid overfitting, so weights don't get 
-ballooned due to noise/outliers. Also, it solves for collinearity
+- regularization allows to penalize training if it takes in all features; this automatically does feature selection in case of lasso. However, ridge (L2) shrinks all weights but keep it non-zero; regularization changes the objective so a stable optimum exists; it also conditions the loss function; further, it tries to avoid overfitting, so weights don't get ballooned due to noise/outliers. Also, it solves for collinearity
 - in sklearn, the loss function has counterpart to lambda - the regularization coeff. Both become same of k = 1/(CN), lam=1/(2CN)
 - use logaddexp instead of log(sigmoid) for numerical stability
-- torch LBFGS is quasi-Newton method which uses Hessians and Jacobians, which leads to better understanding of the curvature of loss func. It also uses line search, and a `closure()` is needed for the optimization step.
+- torch LBFGS is quasi-Newton method which uses changes in Jacobians to estimate inverse of Hessian, which leads to better understanding of the curvature of loss func. It also uses line search, and a `closure()` is needed for the optimization step.
+- in every optimizer, convergance is a play of iterations, the tolerance of both change in gradient and change in loss, and tuning this hyper-param is an important bit
 ## Files
 | File | What it does |
 |---|---|

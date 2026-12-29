@@ -9,4 +9,6 @@
   "max_abs_gap_weights": 6.374203726511318e-07,
   "abs_gap_intercept": 3.241566020051323e-07,
   "sklearn tol": 1e-10,
-  "sklearn niter": 
+  "sklearn niter": 48,
+  "test_accuracy": 0.9824561403508771
+}

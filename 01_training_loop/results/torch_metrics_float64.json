@@ -1,0 +1,27 @@
+{
+  "dtype": "torch.float64",
+  "optimizer": "LBFGS",
+  "optimizer_settings": {
+    "lr": 1,
+    "max_iter": 5,
+    "max_eval": 6,
+    "tolerance_grad": 1e-10,
+    "tolerance_change": 1e-15,
+    "history_size": 100,
+    "line_search_fn": "strong_wolfe",
+    "maximize": false
+  },
+  "outer_iter": 100,
+  "lambda": 0.001098901098901099,
+  "n_train": 455,
+  "final_loss": 0.0654894424579793,
+  "max_abs_gap_weights": 1.0433887326355418e-06,
+  "abs_gap_intercept": 5.594952711129864e-07,
+  "test_accuracy": 0.9824561403508771,
+  "sklearn": {
+    "alpha": 1.0,
+    "tol": 1e-10,
+    "max_iter": 10000,
+    "n_iter": 48
+  }
+}
