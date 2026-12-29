@@ -1,12 +1,12 @@
 {
-  "optimizer": "SGD",
+  "optimizer": "LBFGS",
   "lr": 0.1,
-  "max_iter": 5000,
-  "dtype": "torch.float32",
+  "max_iter": 100,
+  "dtype": "torch.float64",
   "lambda": 0.001098901098901099,
   "n_train": 455,
-  "final_loss": 0.06557814031839371,
-  "max_abs_gap_weights": 0.20930777940784662,
-  "abs_gap_intercept": 0.04814888764243147,
+  "final_loss": 0.06548944297162874,
+  "max_abs_gap_weights": 0.00017014004787374581,
+  "abs_gap_intercept": 5.234651967100934e-05,
   "test_accuracy": 0.9824561403508771
 }

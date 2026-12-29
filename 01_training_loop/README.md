@@ -12,12 +12,12 @@ Done when:
 
 ## Key concepts
 <!-- Explain each in your own words once you understand it. -->
-- Tensors
-- Autograd
-- `nn.Module`
-- `DataLoader`
-- BCE with logits
-- L2 penalty vs weight decay
+- Tensors, are multi-dim arrays. most mistakes are in shape, and dimensions; defaultt is float32
+- Autograd, torch provides auto gradient calculation, based on model and loss
+- `nn.Module` is superclass used to make your own ml class; in this example we have used linear model X^T w + b
+- `DataLoader`, 
+- BCE with logits, BCE is basically a log likelihood, and logit is used for numerical stability of log (sigmoids)
+- L2 penalty vs weight decay; simple training leads to unbounded weights (overfitting), and penalty is needed to contain it. This is at cost of training loss but gains on test loss.
 - Reproducibility
 - standardization is normalizing features around zero, to ensure no disbalance between large and small features
 - regularization allows to penalize training if it takes in all features; this automatically does feature selection in 
@@ -26,13 +26,16 @@ optimum exists; it also conditions the loss function; further, it tries to avoid
 ballooned due to noise/outliers. Also, it solves for collinearity
 - in sklearn, the loss function has counterpart to lambda - the regularization coeff. Both become same of k = 1/(CN), lam=1/(2CN)
 - use logaddexp instead of log(sigmoid) for numerical stability
+- torch LBFGS is quasi-Newton method which uses Hessians and Jacobians, which leads to better understanding of the curvature of loss func. It also uses line search, and a `closure()` is needed for the optimization step.
 ## Files
 | File | What it does |
 |---|---|
 | `main.py` | NumPy logistic regression trained with hand-written gradient descent (L1/L2 options); compares coefficients against a converged sklearn `LogisticRegression` and saves the gap plot and `metrics.json` to `results/` |
+| `torch_logreg.py` | Same ridge logistic regression in PyTorch (`nn.Module` + `BCEWithLogitsLoss` + L2 penalty), trained with SGD or L-BFGS (closure) in float32 or float64; compares against the same sklearn reference and saves loss, weight and gap plots plus `torch_metrics_<dtype>.json` |
 ## How to run
 ```bash
 python 01_training_loop/main.py
+python 01_training_loop/torch_logreg.py
 ```
 
 ## Results
