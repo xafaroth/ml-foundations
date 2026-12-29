@@ -98,11 +98,20 @@ def normalizeFeatures(features):
     s_x = np.std(features, axis=0)
     return m_x, s_x, np.divide(features - m_x, s_x)
 
+def closure():
+    z = model(X_train_t)
+    loss = loss_fn(z, y_train_col) + lam * (model.linear.weight ** 2).sum()
+    optimizer.zero_grad()
+    loss.backward()
+    losses.append(loss.item())
+    return loss
+
+
 if __name__ == "__main__":
     data = load_breast_cancer()
     X = data.data
     y = data.target
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, ze=0.2, random_state=42, stratify=y)
     m_X, s_X, X_train = normalizeFeatures(X_train)
     X_test = np.divide(X_test - m_X, s_X)
     X_train_t = torch.tensor(X_train, dtype=torch.float32)
@@ -111,16 +120,19 @@ if __name__ == "__main__":
     X_test_t = torch.tensor(X_test, dtype=torch.float32)
     model = TorchLogReg(nFeatures=X_test_t.shape[1])
     loss_fn = nn.BCEWithLogitsLoss()
-    max_iter, lam, learningRate = 5000, 0.5 / X_train.shape[0], 0.1
-    optimizer = torch.optim.SGD(model.parameters(), lr=learningRate) # lr is learning rate
+    max_iter, lam, learningRate = 100, 0.5 / X_train.shape[0], 0.1
+    # optimizer = torch.optim.SGD(model.parameters(), lr=learningRate) # lr is learning rate
+    optimizer = torch.optim.LBFGS(model.parameters(), line_search_fn='strong_wolfe', max_iter=max_iter)
     losses, W_hist, B_hist = [], [], []
     for i in range(max_iter):
+        optimizer.step(closure)
+        ''' #region: SGD
         z = model(X_train_t)
         loss = loss_fn(z, y_train_col) + lam * (model.linear.weight ** 2).sum()
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
-        losses.append(loss.item())
+        #endregion '''
         W_hist.append(model.linear.weight.detach().cpu().numpy().ravel().copy())
         B_hist.append(model.linear.bias.item())
 
