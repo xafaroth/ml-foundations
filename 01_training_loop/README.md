@@ -51,7 +51,7 @@ Checkpoints and bulk outputs go to the gitignored `outputs/01_training_loop/`.
 ![PyTorch L-BFGS float64 gap](results/torch_gap_to_sklearn_float64.png)
 ![PyTorch L-BFGS float32 gap](results/torch_gap_to_sklearn_float32.png)
 
-**Why L-BFGS needs so few steps:** LBFGS needs fewer steps than GD, because it estimates the curvature using inverse of Hessians, and adapts the step and direction size accordingly; whereas GD uses current gradient with a fixed step. 
+**Why L-BFGS needs so few steps:** LBFGS needs fewer steps than GD, because it estimates the curvature  by estimating inverse of Hessians, and adapts the step and direction size accordingly; whereas GD uses current gradient with a fixed step. 
 
 **Why float32 plateaus:** torch float32 vs float64 has consequences; float32 has can't resolve loss below 1e-8, and small changes (such as 1e-11) in gradients don't get registered, and optimizer stops making progress, as barely any change in gradient is observed. 
 
