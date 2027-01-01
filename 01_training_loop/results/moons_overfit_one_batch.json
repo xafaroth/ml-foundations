@@ -1,0 +1,27 @@
+{
+  "clean": {
+    "steps_to_1e-3": 280,
+    "final_loss": 0.0009963609045371413,
+    "min_loss": 0.0009963609045371413
+  },
+  "no_zero_grad": {
+    "steps_to_1e-3": null,
+    "final_loss": 0.8388628959655762,
+    "min_loss": 0.39261510968208313
+  },
+  "shape": {
+    "steps_to_1e-3": null,
+    "final_loss": 22.118167877197266,
+    "min_loss": 22.118165969848633
+  },
+  "lr10": {
+    "steps_to_1e-3": null,
+    "final_loss": 0.49617236852645874,
+    "min_loss": 0.45583418011665344
+  },
+  "double_sigmoid": {
+    "steps_to_1e-3": null,
+    "final_loss": 0.5700691938400269,
+    "min_loss": 0.5700691938400269
+  }
+}
