@@ -25,12 +25,27 @@ def _to_json(o):
         return str(o)
     return str(o)
 
-def save_metrics(metrics, dtype):
+def save_json(data, fname):
     RESULTS.mkdir(parents=True, exist_ok=True)
-    fname = f"torch_metrics_{str(dtype).split('.')[-1]}.json"   # torch_metrics_float64.json
-    text = json.dumps(metrics, indent=2, default=_to_json)      # build fully first...
-    with open(RESULTS / fname, "w") as f:                       # ...then write: no half-written files
+    text = json.dumps(data, indent=2, default=_to_json)   # keeps your _to_json helper
+    with open(RESULTS / fname, "w") as f:
         f.write(text)
+
+def plot_overfit_runs(runs, fname="moons_overfit_one_batch.png", threshold=1e-3):
+    """runs: dict {label: list of losses}, e.g. {"clean": losses, "no_zero_grad": losses2, ...}"""
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(10, 6))
+    for label, losses in runs.items():
+        ax.semilogy(losses, label=label, linewidth=1.5)
+    ax.axhline(threshold, color="k", linestyle="--", linewidth=0.8, label=f"{threshold:g} target")
+    ax.set_xlabel("step")
+    ax.set_ylabel("training loss on one batch (log scale)")
+    ax.set_title("Overfit-one-batch test: clean run vs planted bugs")
+    ax.grid(True, which="both", alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(RESULTS / fname)
+    plt.close(fig)
 
 def plot_boundary(model, X, y, fname, title, grid_n=300, pad=0.5):
     """Probability map + 0.5 contour of a model taking (N,2) standardized inputs.
@@ -73,17 +88,28 @@ def overfit_one_batch(X_b, y_b, bug=None, lr=1e-2, max_steps=2000, seed=0):
         nn.Linear(32, 32), nn.ReLU(),
         nn.Linear(32, 1),
     )
-    optimizer = torch.optim.Adam(model.parameters(), lr=.01)
+    if bug == 'double_sigmoid':
+        model.append(nn.Sigmoid())
+    lr = 10 if bug == 'lr10' else lr
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.BCEWithLogitsLoss()
-    losses = []
+    losses, steps = [], None
     for step in range(max_steps):
         z = model(X_b)
-        loss = loss_fn(z, y_train_col)
-        optimizer.zero_grad()
+        if bug == "shape":
+            loss = -1/X_b.shape[0] * torch.sum(y_b.ravel() * -torch.logaddexp(torch.zeros_like(z), -z) +
+                                (1 - y_b.ravel()) * -torch.logaddexp(torch.zeros_like(z), z))
+        else:
+            loss = loss_fn(z, y_b)
+        if not bug == "no_zero_grad":
+            optimizer.zero_grad()
         loss.backward()
         optimizer.step()
-        losses.append(loss.item())                         # the normal loop, with `if bug == "...":` branches
-    return losses
+        losses.append(loss.item())
+        if losses[-1] < 1e-3:
+            steps = step + 1
+            break
+    return losses, steps
 
 if __name__ == "__main__":
     torch.manual_seed(42)
@@ -97,10 +123,16 @@ if __name__ == "__main__":
     y_train_col = y_train_t.reshape(-1, 1)
     X_b = X_train_t[:32]
     y_b = y_train_col[:32]
-    losses = overfit_one_batch(X_b, y_b)
-    model = nn.Sequential(
-        nn.Linear(2, 32), nn.ReLU(),
-        nn.Linear(32, 32), nn.ReLU(),
-        nn.Linear(32, 1),
-    )
-    plotTrainingLoss(losses)
+    runs, summary = {}, {}
+    for bug in [None, "no_zero_grad", "shape", "lr10", "double_sigmoid"]:
+        label = bug or "clean"
+        losses, steps = overfit_one_batch(X_b, y_b, bug=bug)
+        runs[label] = losses
+        summary[label] = {
+            "steps_to_1e-3": steps,
+            "final_loss": float(losses[-1]),
+            "min_loss": float(min(losses)),
+        }
+
+    plot_overfit_runs(runs)
+    save_json(summary, "moons_overfit_one_batch.json")

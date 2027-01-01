@@ -25,6 +25,10 @@ Done when:
 - use logaddexp instead of log(sigmoid) for numerical stability
 - torch LBFGS is quasi-Newton method which uses changes in gradients to estimate inverse of Hessian, which leads to better understanding of the curvature of loss func. It also uses line search, and a `closure()` is needed for the optimization step.
 - in every optimizer, convergance is a play of iterations, the tolerance of both change in gradient and change in loss, and tuning this hyper-param is an important bit
+- with little data, and lot of parameters, the network can just memorize labels; it will overfit, achieve desired loss, but will not generalize. passing the test proves the training code works, not that the data or labels are right.
+- In test with overfitting, you can get poor val performance, that is val loss rises while training loss falls. If training param/data leaks from one dataset to another, you will have suspiciously good validation perf  and poor on test.
+- I added four bugs in training on set of 32 data points; a clean run acheived good loss in 280 steps. In another bug, I broadcasted logits with y in losses, and loss coverged to 32 ln2. In adding another sigmoid on top of final sigmoid, the prob got stuck in (0.5 0.73); every point was predicted 1. When lr was increased to 10, the 
+loss exploded, and then flat dead RELU. In removing the zeroing of grads, we got zig zag optimizer due to accumulation.
 ## Files
 | File | What it does |
 |---|---|
